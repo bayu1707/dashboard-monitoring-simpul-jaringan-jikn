@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "JIKN: Laravel API (port 8000)",
+      "type": "shell",
+      "command": "php artisan serve --host=127.0.0.1 --port=8000",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "jikn-laravel",
+        "pattern": { "regexp": "^__tidak_dipakai__$", "file": 1, "line": 1, "message": 1 },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "^",
+          "endsPattern": "(Server running|Development Server|127\\.0\\.0\\.1:80)"
+        }
+      },
+      "presentation": { "panel": "dedicated", "reveal": "always", "group": "jikn" }
+    },
+    {
+      "label": "JIKN: Nuxt frontend (port 3000)",
+      "type": "shell",
+      "command": "npm run dev -- --port 3000",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "jikn-nuxt",
+        "pattern": { "regexp": "^__tidak_dipakai__$", "file": 1, "line": 1, "message": 1 },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "^",
+          "endsPattern": "(READY|Local:|127\\.0\\.0\\.1:300)"
+        }
+      },
+      "presentation": { "panel": "dedicated", "reveal": "always", "group": "jikn" }
+    },
+    {
+      "label": "JIKN: Jalankan dashboard (Laravel + Nuxt)",
+      "dependsOn": ["JIKN: Laravel API (port 8000)", "JIKN: Nuxt frontend (port 3000)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}

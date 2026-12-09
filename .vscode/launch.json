@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "JIKN: Jalankan dashboard (Laravel + Nuxt)",
+      "type": "node",
+      "request": "launch",
+      "preLaunchTask": "JIKN: Jalankan dashboard (Laravel + Nuxt)",
+      "program": "${workspaceFolder}/.vscode/dashboard-siap.cjs",
+      "console": "internalConsole"
+    }
+  ]
+}
