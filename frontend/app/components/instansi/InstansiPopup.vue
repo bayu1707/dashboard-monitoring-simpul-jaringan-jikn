@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import {
   CalendarDays,
   Files,
-  Users,
+  FileImage,
   ArrowRight,
   ExternalLink,
   X,
@@ -76,8 +76,8 @@ function blur(event: FocusEvent) {
         <dd>{{ formatMetric(detail.statistik.jumlahArsip.value) }}</dd>
       </div>
       <div>
-        <dt :title="detail.statistik.penciptaArsip.definition"><Users :size="17" />{{ detail.metadata.datasetKind === 'database' ? 'Entitas terkait' : 'Pencipta arsip' }}</dt>
-        <dd>{{ formatMetric(detail.statistik.penciptaArsip.value) }}</dd>
+        <dt :title="detail.statistik.kopiDigital.definition"><FileImage :size="17" />Objek digital</dt>
+        <dd>{{ formatMetric(detail.statistik.kopiDigital.value) }}</dd>
       </div>
       <div>
         <dt><CalendarDays :size="17" />Tahun bergabung</dt>

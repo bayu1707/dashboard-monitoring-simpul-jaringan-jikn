@@ -14,6 +14,9 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import type {
   Bounds,
   Coordinates,
@@ -28,6 +31,7 @@ import { bindRegionTooltip } from './regionTooltip';
 import { regionSummaries } from '../../services/regionSummaries';
 import InstansiPopup from '../instansi/InstansiPopup.vue';
 import { installMapZoomControls } from './installMapZoomControls';
+import { positionInstansiPopup } from './positionInstansiPopup';
 
 const props = defineProps<{
   state: ExplorationState;
@@ -393,6 +397,18 @@ function clearCluster() {
   cluster = null;
   markers.clear();
 }
+// Pin instansi memakai ikon marker bawaan Leaflet (biru dengan titik putih dan bayangan).
+const instansiMarkerIcon = L.icon({
+  iconUrl: markerIconUrl,
+  iconRetinaUrl: markerIcon2xUrl,
+  shadowUrl: markerShadowUrl,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
+  className: 'instansi-marker',
+});
 function renderMarkers() {
   if (!map) return;
   clearCluster();
@@ -418,13 +434,7 @@ function renderMarkers() {
   for (const item of unique.values()) {
     if (!item.coordinates) continue;
     const marker = L.marker(item.coordinates, {
-      icon: L.divIcon({
-        className: 'instansi-marker',
-        html: '<span class="marker-pin"></span>',
-        iconSize: [44, 44],
-        iconAnchor: [22, 44],
-        popupAnchor: [0, -44],
-      }),
+      icon: instansiMarkerIcon,
       title: item.id,
       alt: item.name,
       keyboard: true,
@@ -513,10 +523,8 @@ async function syncPopup() {
   popupContainer.value = content;
   await nextTick();
   if (disposed || request !== popupRequest || !map) return;
-  let autoPanning = false;
-  let awaitingPointer = false;
   let inactive = false;
-  let pointerDuringPan: { x: number; y: number } | null = null;
+  let layoutFrame: number | null = null;
   const activeMap = map;
   const nativePopup = L.popup(
     {
@@ -524,9 +532,7 @@ async function syncPopup() {
       closeButton: false,
       closeOnEscapeKey: false,
       offset: [0, 0],
-      autoPan: true,
-      autoPanPaddingTopLeft: [24, 150],
-      autoPanPaddingBottomRight: [24, 65],
+      autoPan: false,
     },
     marker,
   )
@@ -546,52 +552,26 @@ async function syncPopup() {
     )
       emit('leave', id);
   };
-  const onAutoPan = () => {
-    autoPanning = true;
-    pointerDuringPan = null;
-    awaitingPointer = true;
-    emit('reposition', true);
+  const update = () => {
+    if (inactive || layoutFrame !== null) return;
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = null;
+      if (!inactive) positionInstansiPopup(nativePopup, marker, activeMap);
+    });
   };
-  const resumePointer = (target: Node | null) => {
-    awaitingPointer = false;
-    emit('reposition', false);
-    if (
-      nativePopup.getElement()?.contains(target) ||
-      marker.getElement()?.contains(target)
-    )
-      enter();
-    else leave();
+  const followMarker = () => {
+    nativePopup.setLatLng(marker.getLatLng());
+    update();
   };
-  const onMoveEnd = () => {
-    autoPanning = false;
-    if (awaitingPointer && pointerDuringPan) {
-      resumePointer(
-        document.elementFromPoint(pointerDuringPan.x, pointerDuringPan.y),
-      );
-      pointerDuringPan = null;
-    }
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    if (!awaitingPointer) return;
-    if (autoPanning) {
-      pointerDuringPan = { x: event.clientX, y: event.clientY };
-      return;
-    }
-    resumePointer(event.target as Node | null);
-  };
-  const followMarker = () => nativePopup.setLatLng(marker.getLatLng());
   const closeRemoved = () => {
     if (!inactive) emit('close', id);
   };
-  const update = () => nativePopup.update();
-  activeMap.on('autopanstart', onAutoPan);
-  activeMap.on('moveend', onMoveEnd);
-  activeMap.on('resize', update);
+  activeMap.on('move zoom resize', update);
   marker.on('move', followMarker);
   marker.on('remove', closeRemoved);
   nativePopup.on('remove', closeRemoved);
-  document.addEventListener('pointermove', onPointerMove);
   nativePopup.openOn(activeMap);
+  positionInstansiPopup(nativePopup, marker, activeMap);
   const element = nativePopup.getElement();
   element?.addEventListener('pointerenter', enter);
   element?.addEventListener('pointerleave', leave);
@@ -603,15 +583,13 @@ async function syncPopup() {
   popupId = id;
   disposePopup = () => {
     inactive = true;
+    if (layoutFrame !== null) cancelAnimationFrame(layoutFrame);
     resize.disconnect();
     element?.removeEventListener('pointerenter', enter);
     element?.removeEventListener('pointerleave', leave);
     element?.removeEventListener('focusin', enter);
     element?.removeEventListener('focusout', focusOut);
-    document.removeEventListener('pointermove', onPointerMove);
-    activeMap.off('autopanstart', onAutoPan);
-    activeMap.off('moveend', onMoveEnd);
-    activeMap.off('resize', update);
+    activeMap.off('move zoom resize', update);
     marker.off('move', followMarker);
     marker.off('remove', closeRemoved);
     nativePopup.off('remove', closeRemoved);

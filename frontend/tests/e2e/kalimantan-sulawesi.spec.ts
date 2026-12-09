@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectPopupAnchor } from './popupAnchor';
 import { readFileSync } from 'node:fs';
 import type { SnapshotData } from '../../app/types/domain';
 import { useFixtureTiles } from './tileFixture';
@@ -53,9 +54,7 @@ test('11 provinsi baru: klik wilayah mengganti lapisan; filter, hover, tombol de
   const detail = popup.getByRole('link', { name: 'Lihat detail' });
   await detail.hover();
   await expect(popup).toBeVisible();
-  const marker = await page.locator(`[data-instansi-id="${row.id}"]`).boundingBox();
-  const tip = await page.locator('.leaflet-popup-tip-container').boundingBox();
-  expect(Math.abs(tip!.x + tip!.width / 2 - marker!.x - marker!.width / 2)).toBeLessThanOrEqual(2);
+  await expectPopupAnchor(page, row.id);
   await page.screenshot({ path: info.outputPath('pontianak-popup-1440.png') });
   await detail.click();
   await expect(page.locator('.profile-identity h1')).toHaveText(row.name);
