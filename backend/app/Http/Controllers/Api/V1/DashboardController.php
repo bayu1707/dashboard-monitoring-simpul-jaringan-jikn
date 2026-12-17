@@ -23,7 +23,7 @@ final class DashboardController extends Controller
 
     public function detail(DashboardRequest $request, string $id): JsonResponse
     {
-        return $this->response(['data' => $this->service->detail($request->mode(), $id)]);
+        return $this->response(['data' => $this->service->detail($request->mode(), $id, $request->summary())]);
     }
 
     public function geometry(DashboardRequest $request, string $provinceId): JsonResponse

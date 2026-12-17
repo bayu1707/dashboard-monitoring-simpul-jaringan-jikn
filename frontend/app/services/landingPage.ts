@@ -1,7 +1,8 @@
 import type { Instansi, SnapshotData } from '../types/domain';
 
+/** UUID atau slug simpul (portal JIKN memakai slug, mis. /deskripsi-arsip/sj/dinas-…-banyuasin). */
 const landingPath =
-  /^\/deskripsi-arsip\/sj\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /^\/deskripsi-arsip\/sj\/(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z0-9]+(?:-[a-z0-9]+)*)$/i;
 
 /** Validasi bentuk URL saja; kesesuaian nama instansi tetap perlu bukti sumber. */
 export function safeLandingPageUrl(value: unknown): string | null {
@@ -21,6 +22,7 @@ export function safeLandingPageUrl(value: unknown): string | null {
       url.password !== '' ||
       url.search !== '' ||
       url.hash !== '' ||
+      url.pathname.length > 220 ||
       !landingPath.test(url.pathname)
     )
       return null;

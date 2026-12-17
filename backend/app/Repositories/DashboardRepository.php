@@ -5,19 +5,34 @@ namespace App\Repositories;
 use App\Exceptions\SiknUnavailable;
 use App\Services\DatasetValidator;
 use App\Services\InstitutionContacts;
+use App\Services\SiknApiSettings;
 use App\Services\SiknLocalConfig;
 use App\Services\SiknSource;
 use Normalizer;
 use Throwable;
 
 /** Mode DB opt-in: katalog/ID/koordinat tetap; statistik dan kontak detail memakai pasangan identitas objektif. */
-final class DashboardRepository implements InstansiRepository
+final class DashboardRepository implements InstansiRepository, PreparesDetail
 {
     private ?array $databaseSnapshot = null;
 
     private array $matches = [];
 
-    public function __construct(private JsonSnapshotRepository $json, private SiknLocalConfig $config, private SiknSource $source, private DatasetValidator $validator, private DevelopmentRepository $development) {}
+    public function __construct(private JsonSnapshotRepository $json, private SiknLocalConfig $config, private SiknSource $source, private DatasetValidator $validator, private DevelopmentRepository $development, private SiknApiRepository $api) {}
+
+    /** Mode sikn memakai API resmi bila SIKN_API_KEY terisi; tanpa key tetap memakai salinan database lokal. */
+    private function usesApi(string $mode): bool
+    {
+        return $mode === 'sikn' && SiknApiSettings::load()->configured();
+    }
+
+    public function prepareDetail(string $mode, string $id, bool $summary): void
+    {
+        // Mode lain membaca file lokal yang sudah cepat; hanya API SIKN yang perlu disiapkan.
+        if ($this->usesApi($mode)) {
+            $this->api->prepareDetail($id, $summary);
+        }
+    }
 
     private function normalized(string $name): string
     {
@@ -33,6 +48,9 @@ final class DashboardRepository implements InstansiRepository
         }
         if ($mode !== 'sikn') {
             return $this->json->snapshot($mode);
+        }
+        if ($this->usesApi($mode)) {
+            return $this->api->snapshot();
         }
         if ($this->databaseSnapshot !== null) {
             return $this->databaseSnapshot;
@@ -117,6 +135,9 @@ final class DashboardRepository implements InstansiRepository
         if ($mode !== 'sikn') {
             return $this->json->references($mode);
         }
+        if ($this->usesApi($mode)) {
+            return $this->api->references();
+        }
         $metadata = $this->snapshot($mode)['metadata'];
         $references = $this->json->references('pilot');
         $references['metadata'] = $metadata;
@@ -144,6 +165,9 @@ final class DashboardRepository implements InstansiRepository
         if ($mode !== 'sikn') {
             return $this->json->detailStatistics($mode, $id);
         }
+        if ($this->usesApi($mode)) {
+            return $this->api->detailStatistics($id);
+        }
         $metadata = $this->snapshot($mode)['metadata'];
         if (! isset($this->matches[$id])) {
             return null;
@@ -162,6 +186,9 @@ final class DashboardRepository implements InstansiRepository
     {
         if ($mode !== 'sikn') {
             return null;
+        }
+        if ($this->usesApi($mode)) {
+            return $this->api->detailContacts($id);
         }
         $this->snapshot($mode);
         if (! isset($this->matches[$id])) {

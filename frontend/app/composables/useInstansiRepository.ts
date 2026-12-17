@@ -38,15 +38,26 @@ export function useInstansiRepository() {
             headers: { Accept: 'application/json' },
             signal: AbortSignal.timeout(15000),
           });
-          if (!response.ok)
+          if (!response.ok) {
+            // Mode sikn: tampilkan alasan dari backend (key ditolak, API tidak terjangkau, dsb.).
+            const reason =
+              mode.value === 'sikn' && response.status === 503
+                ? await response
+                    .json()
+                    .then((body: { message?: unknown }) =>
+                      typeof body?.message === 'string' ? body.message : null,
+                    )
+                    .catch(() => null)
+                : null;
             throw Object.assign(
               new Error(
                 mode.value === 'sikn' && response.status === 503
-                  ? 'Mode uji database lokal belum tersedia. Pastikan SSD dan server PostgreSQL salinan inspeksi aktif.'
+                  ? (reason ?? 'Mode data SIKN belum tersedia. Periksa SIKN_API_KEY di backend/.env atau salinan database lokal.')
                   : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
               ),
               { statusCode: response.status },
             );
+          }
           return response.json() as Promise<unknown>;
         },
       );
@@ -58,7 +69,7 @@ export function useInstansiRepository() {
   const repository: InstansiRepository = {
     getReferenceData: () => get().getReferenceData(),
     listInstansi: (filters) => get().listInstansi(filters),
-    getInstansiDetail: (id) => get().getInstansiDetail(id),
+    getInstansiDetail: (id, options) => get().getInstansiDetail(id, options),
     getKabKotaGeometry: (id) => get().getKabKotaGeometry!(id),
   };
   return {

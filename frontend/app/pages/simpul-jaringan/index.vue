@@ -51,7 +51,7 @@ const params = computed(
 );
 // Mode uji memakai katalog/pin pilot yang sama, dengan label sumber tersendiri.
 const compactMap = computed(() =>
-  ['pilot', 'database', 'development'].includes(data.value?.metadata.datasetKind ?? ''),
+  ['pilot', 'database', 'development', 'api'].includes(data.value?.metadata.datasetKind ?? ''),
 );
 const state = computed<ExplorationState>(() =>
   data.value
@@ -230,7 +230,8 @@ async function loadPreview(id: string | null) {
   }
   preview.value = { id, detail: null, error: null };
   try {
-    const result = await repository.getInstansiDetail(id);
+    // Popup cukup data ringkas; halaman detail memuat data lengkap sendiri.
+    const result = await repository.getInstansiDetail(id, { summary: true });
     if (generation === previewGeneration && activeId.value === id)
       preview.value = {
         id,
@@ -654,7 +655,9 @@ Coba interaksi dengan DATA DEMO →
               lingkaran: jumlah instansi per wilayah.</span></template><template v-else>{{
               data.metadata.datasetKind === 'excel'
                 ? 'Snapshot Excel · '
-                : data.metadata.datasetKind === 'database'
+                : data.metadata.datasetKind === 'api'
+                  ? `DATA SIKN · API resmi · ${data.items.length} simpul · diambil `
+                  : data.metadata.datasetKind === 'database'
                   ? 'UJI LOKAL · Database SIKN Maret 2026 · '
                   : data.metadata.datasetKind === 'development'
                     ? 'DATA UJI · PostgreSQL development · '

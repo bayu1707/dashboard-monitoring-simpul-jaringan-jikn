@@ -7,6 +7,7 @@ const props = defineProps<{
   statistik: StatistikSimpul;
   simulation?: boolean;
   database?: boolean;
+  api?: boolean;
 }>();
 const cards = computed(() => [
   { label: props.database ? 'Deskripsi Arsip' : 'Jumlah Arsip', metric: props.statistik.jumlahArsip, icon: Archive },
@@ -15,7 +16,7 @@ const cards = computed(() => [
     metric: props.statistik.penciptaArsip,
     icon: Users,
   },
-  { label: props.database ? 'Metadata Objek Digital' : 'Kopi Digital', metric: props.statistik.kopiDigital, icon: Files },
+  { label: props.database ? 'Metadata Objek Digital' : props.api ? 'Objek Digital' : 'Kopi Digital', metric: props.statistik.kopiDigital, icon: Files },
 ]);
 </script>
 <template>
@@ -37,6 +38,10 @@ const cards = computed(() => [
       Deskripsi semua level tanpa filter publikasi. Entitas terkait belum tentu
       pencipta; metadata objek digital bukan bukti berkas tersedia. Definisi
       operasional perlu dikonfirmasi dengan vendor.
+    </p>
+    <p v-else-if="api" class="detail-note">
+      Dari API SIKN: arsip berstatus published yang tidak dihapus. Objek digital
+      adalah jumlah berkas digital pada arsip tersebut.
     </p>
     <p v-else class="detail-note">
       Pencipta arsip menghitung entitas unik. Kopi digital mengikuti definisi

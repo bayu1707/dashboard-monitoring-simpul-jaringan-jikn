@@ -386,8 +386,17 @@ function clearPopup() {
   popupId = null;
   popupContainer.value = null;
 }
+/** Jeda hover sebelum popup dibuka: cukup cepat terasa langsung, tapi kursor yang melintas tidak memuat data. */
+const HOVER_INTENT_MS = 200;
+let hoverIntent: ReturnType<typeof setTimeout> | undefined;
+function cancelHoverIntent() {
+  if (hoverIntent === undefined) return;
+  clearTimeout(hoverIntent);
+  hoverIntent = undefined;
+}
 function clearCluster() {
   ++revealGeneration;
+  cancelHoverIntent();
   clearPopup();
   if (!cluster) return;
   cluster.eachLayer((layer) => layer.off());
@@ -450,12 +459,21 @@ function renderMarkers() {
     marker.on('mouseover', () => {
       if (props.touch) return;
       emit('enter');
-      emit('preview', item.id, marker.getElement() ?? null);
+      // Popup baru dibuka bila kursor berhenti sebentar di pin; kursor yang hanya lewat tidak memicu permintaan data.
+      cancelHoverIntent();
+      hoverIntent = setTimeout(() => {
+        hoverIntent = undefined;
+        const element = marker.getElement();
+        if (markers.get(item.id) === marker && element?.isConnected)
+          emit('preview', item.id, element);
+      }, HOVER_INTENT_MS);
     });
     marker.on('mouseout', () => {
+      cancelHoverIntent();
       if (!props.touch) emit('leave', item.id);
     });
     marker.on('click', () => {
+      cancelHoverIntent();
       if (props.touch) emit('preview', item.id, marker.getElement() ?? null);
       else emit('navigate', item.id);
     });
@@ -671,6 +689,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => {
   disposed = true;
+  cancelHoverIntent();
   ++geometryRequest;
   clearCluster();
   regionCleanups.forEach((cleanup) => cleanup());

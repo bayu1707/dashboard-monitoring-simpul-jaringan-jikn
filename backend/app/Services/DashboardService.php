@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\InstansiRepository;
+use App\Repositories\PreparesDetail;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -63,12 +64,15 @@ final class DashboardService
             'meta' => ['total' => $total, 'page' => $page, 'perPage' => $perPage, 'lastPage' => max(1, (int) ceil($total / $perPage))]];
     }
 
-    public function detail(string $mode, string $id): array
+    public function detail(string $mode, string $id, bool $summary = false): array
     {
         $snapshot = $this->repository->snapshot($mode);
         $institution = collect($snapshot['instansi'])->firstWhere('id', $id);
         if (! $institution) {
             throw new NotFoundHttpException('Instansi tidak ditemukan.');
+        }
+        if ($this->repository instanceof PreparesDetail) {
+            $this->repository->prepareDetail($mode, $id, $summary);
         }
         $contacts = $this->repository->detailContacts($mode, $id);
         if ($contacts !== null) {

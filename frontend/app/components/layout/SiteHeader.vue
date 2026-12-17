@@ -25,7 +25,7 @@ const failed = ref(false);
       </NuxtLink>
       <div class="header-utility">
         <span v-if="development" class="demo-badge">DATA UJI</span>
-        <span v-if="database" class="demo-badge">UJI DATABASE LOKAL</span>
+        <span v-if="database" class="demo-badge">DATA SIKN</span>
         <span v-if="demo" class="demo-badge">DATA DEMO</span><span v-if="pilot" class="demo-badge">DATA SIMULASI</span><span class="language" aria-label="Bahasa antarmuka: Indonesia"><span class="country-flag" aria-hidden="true" />Indonesia</span><a
           href="https://www.anri.go.id/layanan-publik/sikn-dan-jikn"
           target="_blank"

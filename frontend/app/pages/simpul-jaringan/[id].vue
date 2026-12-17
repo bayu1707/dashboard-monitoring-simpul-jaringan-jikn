@@ -146,6 +146,11 @@ const coordinateLink = computed(() =>
         }}
         Statistik dan grafik adalah contoh, bukan data resmi JIKN.
       </p>
+      <p v-if="metadata.datasetKind === 'api'" class="detail-snapshot-label">
+        <strong>DATA SIKN · API RESMI</strong> · Profil, koordinat, dan statistik
+        dibaca dari API SIKN (arsip berstatus published). Data disimpan sementara
+        beberapa menit, jadi bukan pemantauan detik demi detik.
+      </p>
       <p v-if="metadata.datasetKind === 'database'" class="detail-snapshot-label">
         <strong>UJI LOKAL · DATABASE SIKN MARET 2026</strong> · Statistik dibaca
         dari salinan database, bukan API vendor atau data real time. Tahun dari
@@ -158,7 +163,7 @@ const coordinateLink = computed(() =>
             :jenis-name="jenisName"
             :compact="simulation"
           />
-          <StatisticCards :statistik="statistik" :simulation="simulation" :database="metadata.datasetKind === 'database'" />
+          <StatisticCards :statistik="statistik" :simulation="simulation" :database="metadata.datasetKind === 'database'" :api="metadata.datasetKind === 'api'" />
           <section
             class="detail-card contribution-card"
             aria-labelledby="contribution-title"

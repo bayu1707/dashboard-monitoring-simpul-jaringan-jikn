@@ -18,7 +18,7 @@ export interface SnapshotMetadata {
   capturedAt: string; // ISO 8601 dengan zona waktu
   referenceDate: string;
   coverage: 'full' | 'partial';
-  datasetKind: 'verified' | 'empty' | 'demo' | 'excel' | 'pilot' | 'database' | 'development';
+  datasetKind: 'verified' | 'empty' | 'demo' | 'excel' | 'pilot' | 'database' | 'development' | 'api';
   coverageDescription?: string;
   metricDefinitions: Record<string, string>;
   verificationNotes: string[];
@@ -142,5 +142,9 @@ export interface InstansiRepository {
   listInstansi(
     filters?: Partial<ExplorationState> & { search?: string },
   ): Promise<{ items: Instansi[]; metadata: SnapshotMetadata }>;
-  getInstansiDetail(id: string): Promise<InstansiDetail | null>;
+  /** summary: cukup data popup (statistik + profil); mode yang datanya lokal mengabaikannya. */
+  getInstansiDetail(
+    id: string,
+    options?: { summary?: boolean },
+  ): Promise<InstansiDetail | null>;
 }

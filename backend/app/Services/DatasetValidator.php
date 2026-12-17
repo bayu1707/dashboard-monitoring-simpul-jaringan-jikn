@@ -96,7 +96,7 @@ final class DatasetValidator
         }
         $this->check($this->timestamp($metadata['capturedAt'] ?? null) && $this->date($metadata['referenceDate'] ?? null), 'metadata-date');
         $this->check(in_array($metadata['coverage'] ?? null, ['full', 'partial'], true), 'metadata-coverage');
-        $this->check(in_array($metadata['datasetKind'] ?? null, ['verified', 'empty', 'demo', 'excel', 'pilot', 'database', 'development'], true), 'metadata-kind');
+        $this->check(in_array($metadata['datasetKind'] ?? null, ['verified', 'empty', 'demo', 'excel', 'pilot', 'database', 'development', 'api'], true), 'metadata-kind');
         $this->check(is_array($metadata['metricDefinitions'] ?? null), 'metadata-definitions');
         foreach ($metadata['metricDefinitions'] as $definition) {
             $this->check($this->text($definition), 'metadata-definition');
@@ -322,7 +322,8 @@ final class DatasetValidator
         $parsed = parse_url($url);
 
         return is_array($parsed) && ($parsed['scheme'] ?? null) === 'https' && ($parsed['host'] ?? null) === 'jikn.anri.go.id' && ! isset($parsed['user']) && ! isset($parsed['pass']) && ! isset($parsed['port']) && ! isset($parsed['query']) && ! isset($parsed['fragment'])
-            && (bool) preg_match('#^/deskripsi-arsip/sj/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$#iD', $parsed['path'] ?? '');
+            && strlen($parsed['path'] ?? '') <= 220
+            && (bool) preg_match('#^/deskripsi-arsip/sj/(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z0-9]+(?:-[a-z0-9]+)*)$#iD', $parsed['path'] ?? '');
     }
 
     public function collection(array $collection, array $regionIds, bool $requireComplete = false): void
