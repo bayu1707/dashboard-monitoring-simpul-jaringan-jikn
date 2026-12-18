@@ -31,6 +31,9 @@ final class SiknApiRepository
 
     private const REGION_CACHE_TTL = 2_592_000;
 
+    /** Statistik massal semua simpul (±4 detik di SIKN) cukup diperbarui tiap jam untuk total nasional. */
+    private const NATIONAL_CACHE_TTL = 3600;
+
     private const DEFINITIONS = [
         'jumlahArsip' => 'Jumlah arsip (deskripsi arsip) berstatus published yang tidak dihapus, dari API SIKN (repository-stats).',
         'penciptaArsip' => 'Jumlah pencipta arsip pada arsip berstatus published, dari API SIKN (repository-creators, totalCreators).',
@@ -201,6 +204,7 @@ final class SiknApiRepository
                 'creators' => ['repositories', $base.'/creators', ['limit' => 10]],
                 'trend' => ['repositories', $base.'/trend', ['granularity' => 'year']],
                 'distribution' => ['repositories', $base.'/distribution', ['by' => 'level']],
+                'national' => ['repositories', self::REPOSITORY_LIST.'/stats', [], max(self::NATIONAL_CACHE_TTL, $this->client->settings()->cacheTtl)],
             ];
         }
         $this->prepared[$id] = $this->client->getMany($requests);
@@ -255,7 +259,33 @@ final class SiknApiRepository
             }, 'id'),
             'multiCreator' => null,
             'monthlyAdded' => null,
+            // Dipindahkan DashboardService ke metadata detail: penyebut "Kontribusi terhadap JIKN".
+            'nationalTotal' => $this->nationalTotal($optional('national'), $metric),
         ];
+    }
+
+    /**
+     * Total arsip terpublikasi seluruh simpul di katalog, dari statistik massal SIKN (/api/repository/stats).
+     * Hanya simpul yang ada di katalog dashboard yang dijumlahkan, jadi tiap simpul selalu bagian dari total.
+     */
+    private function nationalTotal(?array $bulk, callable $metric): ?array
+    {
+        $rows = is_array($bulk['data'] ?? null) && array_is_list($bulk['data']) ? $bulk['data'] : [];
+        $sum = 0;
+        $matched = 0;
+        foreach ($rows as $row) {
+            $id = is_array($row) ? $this->uuid($row['repository_id'] ?? null) : null;
+            $count = is_array($row) ? $this->count($row['total_archives'] ?? null) : null;
+            if ($id !== null && $count !== null && isset($this->ids[$id])) {
+                $sum += $count;
+                $matched++;
+            }
+        }
+        if ($matched === 0 || $sum <= 0) {
+            return null;
+        }
+
+        return [...$metric('jumlahArsip', $sum), 'scope' => 'nasional'];
     }
 
     /** Kolom tambahan dari detail instansi; digabung ke instansi pada endpoint detail dashboard. */

@@ -10,6 +10,10 @@ import type {
 import { DataValidationError, parseReferenceData } from './validation';
 
 export type DatasetMode = 'pilot' | 'excel' | 'demo' | 'sikn' | 'dev';
+/** Nilai NUXT_PUBLIC_DEFAULT_DATA yang tidak dikenal kembali ke data simulasi (pilot). */
+export function defaultDataMode(value: unknown): DatasetMode {
+  return value === 'sikn' || value === 'excel' ? value : 'pilot';
+}
 /** Lama data ringkas popup mode SIKN disimpan di browser (backend juga menyimpan 10 menit). */
 export const SIKN_DETAIL_TTL_MS = 5 * 60_000;
 export type JsonTransport = (url: string) => Promise<unknown>;

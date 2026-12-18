@@ -2,6 +2,7 @@ import { computed } from 'vue';
 import { useRoute, useRuntimeConfig, useNuxtApp } from '#app';
 import {
   createApiRepository,
+  defaultDataMode,
   type DatasetMode,
 } from '../services/apiRepository';
 import type { InstansiRepository } from '../types/domain';
@@ -15,6 +16,7 @@ export function useInstansiRepository() {
     _jiknRepositories?: Map<string, InstansiRepository>;
   };
   holder._jiknRepositories ??= new Map();
+  const defaultMode = defaultDataMode(config.public.defaultData);
   const mode = computed<DatasetMode>(() =>
     route.query.demo === '1'
       ? 'demo'
@@ -24,7 +26,9 @@ export function useInstansiRepository() {
           ? 'dev'
           : route.query.data === 'sikn'
           ? 'sikn'
-          : 'pilot',
+          : route.query.data === 'pilot'
+            ? 'pilot'
+            : defaultMode,
   );
   const get = () => {
     const key = `${config.public.apiBase}:${mode.value}`;
@@ -75,6 +79,15 @@ export function useInstansiRepository() {
   return {
     repository,
     mode,
+    defaultMode,
+    /** Query untuk tautan ke peta yang mempertahankan sumber data yang sedang dipakai. */
+    mapSearch: computed(() =>
+      mode.value === 'demo'
+        ? '?demo=1'
+        : mode.value === defaultMode
+          ? ''
+          : `?data=${mode.value}`,
+    ),
     demo: computed(() => mode.value === 'demo'),
     pilot: computed(() => mode.value === 'pilot'),
     query: computed(() =>

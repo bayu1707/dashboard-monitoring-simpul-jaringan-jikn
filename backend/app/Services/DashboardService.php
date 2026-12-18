@@ -89,8 +89,13 @@ final class DashboardService
             }
         }
         unset($stats['instansiId']);
+        $metadata = $snapshot['metadata'];
+        if (array_key_exists('nationalTotal', $stats)) {
+            $metadata['nationalTotal'] = $stats['nationalTotal'];
+            unset($stats['nationalTotal']);
+        }
 
-        return [...$stats, 'instansi' => $institution, 'metadata' => $snapshot['metadata']];
+        return [...$stats, 'instansi' => $institution, 'metadata' => $metadata];
     }
 
     public function geometry(string $mode, string $provinceId): array

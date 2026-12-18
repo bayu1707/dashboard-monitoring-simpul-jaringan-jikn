@@ -87,6 +87,12 @@ final class SiknApiDashboardTest extends TestCase
         Http::fake($overrides + [
             $base.'?page=1&limit=500' => Http::response(['code' => 200, 'message' => 'OK', 'data' => $page1, 'pageSummary' => $summary(1)]),
             $base.'?page=2&limit=500' => Http::response(['code' => 200, 'message' => 'OK', 'data' => $page2, 'pageSummary' => $summary(2)]),
+            // Statistik massal semua simpul: penyebut "Kontribusi terhadap JIKN" (id di luar katalog tidak dihitung).
+            $base.'/stats' => Http::response(['code' => 200, 'data' => [
+                ['repository_id' => self::ANRI, 'total_archives' => 1200, 'total_digital_objects' => 3400],
+                ['repository_id' => self::BUMBU, 'total_archives' => 300, 'total_digital_objects' => 10],
+                ['repository_id' => '0b9c6e1e-0000-4000-8000-0000000000ee', 'total_archives' => 999999, 'total_digital_objects' => 0],
+            ]]),
             $base.'/'.self::ANRI.'/stats' => Http::response(['code' => 200, 'data' => ['repository_id' => self::ANRI, 'total_archives' => 1200, 'total_digital_objects' => 3400, 'definition' => 'published', 'as_of' => '2026-11-18T03:00:00+00:00']]),
             $base.'/'.self::ANRI.'/creators?limit=10' => Http::response(['code' => 200, 'data' => [['id' => '7d0f6c5a-0000-4000-8000-000000000000', 'name' => 'Sekretariat Negara', 'total_archives' => 42]], 'pageSummary' => ['page' => 1, 'limit' => 10, 'total' => 1, 'totalPages' => 1, 'totalCreators' => 5]]),
             $base.'/'.self::ANRI.'/trend?granularity=year' => Http::response(['code' => 200, 'data' => ['repository_id' => self::ANRI, 'granularity' => 'year', 'items' => [['period' => '2025', 'total_archives' => 80], ['period' => '2026', 'total_archives' => 120], ['period' => '2099', 'total_archives' => 1]]]]),
@@ -173,7 +179,13 @@ final class SiknApiDashboardTest extends TestCase
             ->assertJsonPath('data.instansi.logoUrl', null)
             ->assertJsonPath('data.instansi.landingPageUrl', 'https://jikn.anri.go.id/deskripsi-arsip/sj/arsip-nasional-republik-indonesia')
             ->assertJsonPath('data.instansi.landingPageVerificationStatus', 'verified')
-            ->assertJsonPath('data.metadata.datasetKind', 'api');
+            ->assertJsonPath('data.metadata.datasetKind', 'api')
+            ->assertJsonPath('data.metadata.nationalTotal.value', 1500)
+            ->assertJsonPath('data.metadata.nationalTotal.scope', 'nasional');
+        $metadata = $response->json('data.metadata');
+        $numerator = $response->json('data.statistik.jumlahArsip');
+        // Syarat kartu kontribusi di frontend: definisi, snapshot, dan tanggal acuan sama.
+        $this->assertSame([$numerator['definition'], $metadata['id'], $metadata['referenceDate']], [$metadata['nationalTotal']['definition'], $metadata['nationalTotal']['snapshotId'], $metadata['nationalTotal']['referenceDate']]);
 
         $this->assertStringNotContainsString(self::KEY, $response->getContent());
     }
@@ -186,7 +198,7 @@ final class SiknApiDashboardTest extends TestCase
         $this->getJson('/api/v1/institutions/'.self::ANRI.'?mode=sikn')->assertOk()->assertJsonPath('data.statistik.penciptaArsip.value', 5);
 
         foreach ([$base, $base.'/stats', $base.'/creators?limit=10', $base.'/trend?granularity=year', $base.'/distribution?by=level'] as $url) {
-            Http::assertSentCount(1 + 2 + 4); // 2 halaman katalog + 5 endpoint detail
+            Http::assertSentCount(2 + 5 + 1); // 2 halaman katalog + 5 endpoint detail + statistik massal
             $this->assertCount(1, Http::recorded(fn (ClientRequest $request) => $request->url() === $url), $url);
         }
     }
@@ -205,7 +217,8 @@ final class SiknApiDashboardTest extends TestCase
             ->assertJsonPath('data.distribusiArsip', null)
             ->assertJsonPath('data.penciptaArsip', null)
             ->assertJsonPath('data.instansi.joinedYear', 2023)
-            ->assertJsonPath('data.instansi.landingPageUrl', 'https://jikn.anri.go.id/deskripsi-arsip/sj/arsip-nasional-republik-indonesia');
+            ->assertJsonPath('data.instansi.landingPageUrl', 'https://jikn.anri.go.id/deskripsi-arsip/sj/arsip-nasional-republik-indonesia')
+            ->assertJsonPath('data.metadata.nationalTotal', null);
 
         Http::assertSentCount(2 + 2);
         Http::assertNotSent(fn (ClientRequest $request) => str_contains($request->url(), '/creators') || str_contains($request->url(), '/trend') || str_contains($request->url(), '/distribution'));

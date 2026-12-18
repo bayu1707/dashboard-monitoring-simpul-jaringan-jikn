@@ -28,6 +28,11 @@ const { data, error, status, refresh } = await useAsyncData(
     return { detail, references };
   },
 );
+// Simpul yang tidak ada dijawab dengan status HTTP 404; halaman tetap menampilkan pesan dan tautan kembali.
+if (import.meta.server && data.value && !data.value.detail) {
+  const event = useRequestEvent();
+  if (event) setResponseStatus(event, 404, 'Simpul tidak ditemukan');
+}
 const detail = computed(() => data.value?.detail ?? null);
 const instansi = computed(() => detail.value?.instansi ?? null);
 const metadata = computed(() => detail.value?.metadata ?? null);
@@ -191,7 +196,9 @@ const coordinateLink = computed(() =>
                   }}%</strong><span>{{
                   simulation
                     ? 'dari total arsip simulasi pada sampel ini'
-                    : 'dari total arsip JIKN pada snapshot ini'
+                    : metadata.datasetKind === 'api'
+                      ? 'dari total arsip terpublikasi seluruh simpul di SIKN'
+                      : 'dari total arsip JIKN pada snapshot ini'
                 }}</span>
               </div>
               <div class="contribution-track" aria-hidden="true">

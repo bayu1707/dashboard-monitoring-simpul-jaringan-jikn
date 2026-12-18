@@ -63,7 +63,7 @@ final class SiknApiClient
      * Beberapa GET sekaligus, dikirim paralel; yang sudah ada di cache tidak diminta lagi.
      * Hasil per nama: JSON, null (404), atau SiknUnavailable bila permintaan itu gagal.
      *
-     * @param  array<string, array{0: string, 1: string, 2: array}>  $requests  nama => [layanan, path, query]
+     * @param  array<string, array{0: string, 1: string, 2: array, 3?: int}>  $requests  nama => [layanan, path, query, ttl cache opsional]
      * @return array<string, array|SiknUnavailable|null>
      */
     public function getMany(array $requests): array
@@ -71,13 +71,14 @@ final class SiknApiClient
         $settings = $this->settings();
         $results = [];
         $missing = [];
-        foreach ($requests as $name => [$service, $path, $query]) {
+        foreach ($requests as $name => $spec) {
+            [$service, $path, $query] = $spec;
             $key = $this->cacheKey('get|'.$service.'|'.$path.'|'.http_build_query($query));
             $hit = $key !== null ? Cache::store('file')->get($key) : null;
             if (is_array($hit) && array_key_exists('value', $hit)) {
                 $results[$name] = $hit['value'];
             } else {
-                $missing[$name] = [$service, $path, $query, $key];
+                $missing[$name] = [$service, $path, $query, $key, (int) ($spec[3] ?? $settings->cacheTtl)];
             }
         }
         if ($missing === []) {
@@ -91,13 +92,13 @@ final class SiknApiClient
                 $this->configure($pool->as((string) $name), $settings)->get($settings->url($service).$path, $query);
             }
         });
-        foreach ($missing as $name => [$service, $path, $query, $key]) {
+        foreach ($missing as $name => [$service, $path, $query, $key, $ttl]) {
             try {
                 $response = $responses[$name] ?? null;
                 // Koneksi putus di jalur paralel: ulangi lewat jalur biasa yang punya retry.
                 $value = $response instanceof Response ? $this->interpret($response) : $this->request($service, $path, $query);
                 if ($key !== null) {
-                    Cache::store('file')->put($key, ['value' => $value], $settings->cacheTtl);
+                    Cache::store('file')->put($key, ['value' => $value], $ttl);
                 }
                 $results[$name] = $value;
             } catch (SiknUnavailable $exception) {

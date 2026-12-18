@@ -436,7 +436,7 @@ const developmentMessage = useDevelopmentRefresh(
       retry
       @retry="refresh()"
     />
-    <NuxtLink v-if="mode === 'sikn' || mode === 'dev'" to="/simpul-jaringan">Buka mode pilot</NuxtLink>
+    <NuxtLink v-if="mode === 'sikn' || mode === 'dev'" to="/simpul-jaringan?data=pilot">Buka mode pilot</NuxtLink>
   </main>
   <main v-else id="konten" tabindex="-1" class="map-page">
     <div

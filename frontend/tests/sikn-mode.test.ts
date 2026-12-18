@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createApiRepository,
+  defaultDataMode,
   SIKN_DETAIL_TTL_MS,
 } from '../app/services/apiRepository';
 import { getReturnMapUrl } from '../app/services/session';
@@ -54,6 +55,19 @@ describe('Mode database lokal tetap terpisah', () => {
     await createApiRepository('http://127.0.0.1/api/v1', 'pilot', transport).getInstansiDetail(id, { summary: true });
     expect(new URL(urls[0]).searchParams.get('ringkas')).toBe('1');
     expect(new URL(urls[1]).searchParams.has('ringkas')).toBe(false);
+  });
+
+  it('tampilan bawaan mengikuti NUXT_PUBLIC_DEFAULT_DATA; nilai asing kembali ke pilot', () => {
+    expect(defaultDataMode('sikn')).toBe('sikn');
+    expect(defaultDataMode('pilot')).toBe('pilot');
+    expect(defaultDataMode('dev')).toBe('pilot');
+    expect(defaultDataMode(undefined)).toBe('pilot');
+  });
+
+  it('pilihan ?data=pilot ikut dibawa kembali ke peta saat tampilan bawaan SIKN', () => {
+    const { snapshot } = makeFixture();
+    const url = new URL(getReturnMapUrl('?data=pilot', snapshot.instansi[0]), 'http://localhost');
+    expect(url.searchParams.get('data')).toBe('pilot');
   });
 
   describe('cache detail mode sikn', () => {

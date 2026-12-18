@@ -56,7 +56,8 @@ export function getReturnMapUrl(search: string, detail?: Instansi): string {
     return `/simpul-jaringan${saved.query}`;
   const query = new URLSearchParams();
   if (current.get('demo') === '1') query.set('demo', '1');
-  if (['excel', 'sikn', 'dev'].includes(current.get('data') ?? ''))
+  // Pilihan sumber yang eksplisit (termasuk pilot saat tampilan bawaan SIKN) ikut dibawa kembali.
+  if (['pilot', 'excel', 'sikn', 'dev'].includes(current.get('data') ?? ''))
     query.set('data', current.get('data')!);
   if (detail) {
     if (detail.provinceId) query.set('provinsi', detail.provinceId);
