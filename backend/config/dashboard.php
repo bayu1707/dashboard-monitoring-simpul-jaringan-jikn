@@ -2,7 +2,8 @@
 
 return [
     // Data publik yang sudah disetujui; tidak pernah membaca workbook, .local, atau handoff.
-    'data_root' => env('DASHBOARD_DATA_ROOT') ?: base_path('../public'),
+    // Di Vercel data disalin ke backend/dashboard-data saat build (composer run vercel).
+    'data_root' => env('DASHBOARD_DATA_ROOT') ?: (is_dir(base_path('dashboard-data/data')) ? base_path('dashboard-data') : base_path('../public')),
     'default_mode' => 'pilot',
     'development_config' => base_path('../.local/development/connection.json'),
     // Opt-in lokal saja. File privat ini tidak termasuk paket Git/clone.
