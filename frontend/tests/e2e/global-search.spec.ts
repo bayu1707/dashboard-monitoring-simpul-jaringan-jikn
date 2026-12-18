@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { SnapshotData } from '../../app/types/domain';
 import { openFixtureMap, useApiFixture, waitForMapMotion } from './apiFixture';
 import { useFixtureTiles } from './tileFixture';
+import { expectPopupAnchor } from './popupAnchor';
 const pilot = JSON.parse(readFileSync('../public/data/datasets/pilot/snapshot.json', 'utf8')) as SnapshotData;
 const input = (page: Page) => page.getByRole('combobox', { name: 'Cari instansi seluruh wilayah' });
 const popup = (page: Page) => page.locator('.leaflet-popup .instansi-popup');
@@ -84,9 +85,7 @@ test('demo: search cluster/spiderfy membuka anchor marker aktual; kartu wilayah 
   const a = await page.locator('[data-instansi-id="demo-a"]').boundingBox();
   const b = await page.locator('[data-instansi-id="demo-b"]').boundingBox();
   expect(Math.abs(a!.x - b!.x) + Math.abs(a!.y - b!.y)).toBeGreaterThan(10);
-  const tip = await page.locator('.leaflet-popup-tip-container').boundingBox();
-  expect(Math.abs(tip!.x + tip!.width / 2 - a!.x - a!.width / 2)).toBeLessThanOrEqual(2);
-  expect(Math.abs(tip!.y + tip!.height - a!.y)).toBeLessThanOrEqual(2);
+  await expectPopupAnchor(page, 'demo-a');
   await popup(page).getByRole('link', { name: 'Lihat detail' }).focus();
   await expect(page.locator('.leaflet-popup')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: info.outputPath('search-spiderfy.png') });

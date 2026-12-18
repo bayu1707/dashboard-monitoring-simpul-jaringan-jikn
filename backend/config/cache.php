@@ -49,8 +49,9 @@ return [
 
         'file' => [
             'driver' => 'file',
-            'path' => storage_path('framework/cache/data'),
-            'lock_path' => storage_path('framework/cache/locks'),
+            // Bisa dipindah ke folder yang dapat ditulis (mis. /tmp di Vercel).
+            'path' => env('CACHE_FILE_PATH', storage_path('framework/cache/data')),
+            'lock_path' => env('CACHE_FILE_LOCK_PATH', storage_path('framework/cache/locks')),
         ],
 
         'storage' => [

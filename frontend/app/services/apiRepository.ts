@@ -10,6 +10,12 @@ import type {
 import { DataValidationError, parseReferenceData } from './validation';
 
 export type DatasetMode = 'pilot' | 'excel' | 'demo' | 'sikn' | 'dev';
+/** Nilai NUXT_PUBLIC_DEFAULT_DATA yang tidak dikenal kembali ke data simulasi (pilot). */
+export function defaultDataMode(value: unknown): DatasetMode {
+  return value === 'sikn' || value === 'excel' ? value : 'pilot';
+}
+/** Lama data ringkas popup mode SIKN disimpan di browser (backend juga menyimpan 10 menit). */
+export const SIKN_DETAIL_TTL_MS = 5 * 60_000;
 export type JsonTransport = (url: string) => Promise<unknown>;
 type ApiData<T> = { data: T };
 type Page = {
@@ -26,7 +32,7 @@ export function createApiRepository(
 ): InstansiRepository {
   const base = baseUrl.replace(/\/$/, '');
   let references: Promise<ReferenceData> | undefined;
-  const cache = new Map<string, Promise<unknown>>();
+  const cache = new Map<string, { pending: Promise<unknown>; expires: number }>();
   const read = <T>(
     path: string,
     params: Record<string, string> = {},
@@ -34,16 +40,25 @@ export function createApiRepository(
     const query = new URLSearchParams({ mode, ...params });
     const url = `${base}/${path}?${query}`;
     // Autocomplete tidak menyimpan setiap variasi ketikan dalam cache permanen.
-    if (params.search || mode === 'dev' || (mode === 'sikn' && path.startsWith('institutions/'))) return transport(url) as Promise<T>;
-    let pending = cache.get(url);
-    if (!pending) {
-      pending = transport(url).catch((error: unknown) => {
-        cache.delete(url);
-        throw error;
-      });
-      cache.set(url, pending);
+    // Detail lengkap mode sikn selalu dibaca ulang (kontak terbaru); data ringkas popup disimpan sebentar
+    // supaya membuka ulang popup tidak menunggu server lagi.
+    const siknDetail = mode === 'sikn' && path.startsWith('institutions/');
+    if (params.search || mode === 'dev' || (siknDetail && !params.ringkas))
+      return transport(url) as Promise<T>;
+    const ttl = siknDetail ? SIKN_DETAIL_TTL_MS : Number.POSITIVE_INFINITY;
+    const now = Date.now();
+    let entry = cache.get(url);
+    if (!entry || entry.expires <= now) {
+      const pending: Promise<unknown> = transport(url).catch(
+        (error: unknown) => {
+          if (cache.get(url)?.pending === pending) cache.delete(url);
+          throw error;
+        },
+      );
+      entry = { pending, expires: now + ttl };
+      cache.set(url, entry);
     }
-    return pending as Promise<T>;
+    return entry.pending as Promise<T>;
   };
   const cachedReferenceData = () =>
     (references ??= read<ApiData<unknown>>('reference-data')
@@ -108,11 +123,12 @@ export function createApiRepository(
         throw error;
       }
     },
-    async getInstansiDetail(id) {
+    async getInstansiDetail(id, options) {
       try {
         return (
           await read<ApiData<InstansiDetail>>(
             `institutions/${encodeURIComponent(id)}`,
+            options?.summary && mode === 'sikn' ? { ringkas: '1' } : {},
           )
         ).data;
       } catch (error: unknown) {

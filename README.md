@@ -20,7 +20,9 @@ Repository **Public** dapat dilihat dan di-clone tanpa undangan. Hak push memerl
 cd backend
 composer install
 # Salin .env.example ke .env hanya bila belum ada, lalu php artisan key:generate
-php artisan serve --host=127.0.0.1 --port=8000
+composer dev
+# = php artisan serve dengan 4 worker (macOS/Linux) agar peta, popup, dan daftar tidak saling antre.
+# Setelah mengubah .env, hentikan lalu jalankan ulang. Windows: php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 ```sh

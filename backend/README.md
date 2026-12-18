@@ -10,8 +10,10 @@ Proyek ini memilih **PHP 8.4+** sesuai dependency lock yang diuji (Laravel sendi
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan serve --host=127.0.0.1 --port=8000
+composer dev
 ```
+
+`composer dev` menjalankan `php artisan serve` dengan 4 worker (`PHP_CLI_SERVER_WORKERS=4` dan `--no-reload`) supaya permintaan peta, popup, dan daftar tidak saling antre. Karena `--no-reload`, server perlu dihentikan dan dijalankan ulang setelah `.env` diubah. Windows tidak mendukung worker server bawaan PHP; pakai `php artisan serve --host=127.0.0.1 --port=8000`. Di produksi, jalankan PHP dengan banyak worker (mis. PHP-FPM), bukan `artisan serve`.
 
 PowerShell mengganti `cp` dengan `Copy-Item .env.example .env`. `APP_KEY` hanya lokal, tidak dikomit. Data berada pada `../public`; `DASHBOARD_DATA_ROOT` opsional untuk path absolut lain. `FRONTEND_ORIGINS` berisi origin Nuxt yang diizinkan, dipisahkan koma. Tidak ada password/token di variabel frontend.
 

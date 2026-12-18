@@ -19,7 +19,7 @@ test('SIKN nyata → Laravel → Nuxt: pencarian, popup, detail dan kembali memp
   await useFixtureTiles(page);
   await page.goto('/simpul-jaringan?data=sikn');
   await expect(page.locator('.map-canvas.leaflet-container')).toBeVisible();
-  await expect(page.getByText('UJI DATABASE LOKAL', { exact: true })).toBeVisible();
+  await expect(page.getByText('DATA SIKN', { exact: true })).toBeVisible();
   await expect(page.locator('.snapshot-note')).toContainText('Database SIKN Maret 2026');
   const input = page.getByRole('combobox', { name: 'Cari instansi seluruh wilayah' });
   await input.fill('Arsip Nasional RI');

@@ -562,27 +562,6 @@
     max-height: calc(100% - 160px);
   }
 }
-.marker-pin {
-  margin: 4px 7px;
-  width: 30px;
-  height: 36px;
-  background: #2589cf;
-  border: 3px solid white;
-  border-radius: 18px 18px 18px 3px;
-  box-shadow: 0 3px 8px #0b527b44;
-  transform: rotate(-45deg);
-  display: block;
-}
-.marker-pin:after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: white;
-  position: absolute;
-  top: 9px;
-  left: 8px;
-}
 .instansi-cluster {
   display: flex;
   align-items: center;
@@ -630,6 +609,7 @@
   height: 10px;
   margin-left: -10px;
   pointer-events: auto;
+  left: var(--instansi-tip-x, 50%);
 }
 .instansi-leaflet-popup .leaflet-popup-tip {
   box-sizing: content-box;
@@ -643,6 +623,51 @@
   background: transparent;
   transform: none;
   box-shadow: none;
+}
+.map-canvas .instansi-leaflet-popup[data-popup-placement='bottom'] {
+  padding-top: 10px;
+  padding-bottom: 0;
+}
+.instansi-leaflet-popup[data-popup-placement='bottom'] .leaflet-popup-tip-container {
+  top: 0;
+  bottom: auto;
+}
+.instansi-leaflet-popup[data-popup-placement='bottom'] .leaflet-popup-tip {
+  border-top: 0;
+  border-bottom: 10px solid white;
+}
+.map-canvas .instansi-leaflet-popup[data-popup-placement='right'] {
+  padding: 0 0 0 10px;
+}
+.map-canvas .instansi-leaflet-popup[data-popup-placement='left'] {
+  padding: 0 10px 0 0;
+}
+.instansi-leaflet-popup[data-popup-placement='right'] .leaflet-popup-tip-container,
+.instansi-leaflet-popup[data-popup-placement='left'] .leaflet-popup-tip-container {
+  top: calc(var(--instansi-tip-y) - 10px);
+  bottom: auto;
+  width: 10px;
+  height: 20px;
+  margin-left: 0;
+}
+.instansi-leaflet-popup[data-popup-placement='right'] .leaflet-popup-tip-container {
+  left: 0;
+}
+.instansi-leaflet-popup[data-popup-placement='left'] .leaflet-popup-tip-container {
+  right: 0;
+  left: auto;
+}
+.instansi-leaflet-popup[data-popup-placement='right'] .leaflet-popup-tip {
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 0;
+  border-right: 10px solid white;
+}
+.instansi-leaflet-popup[data-popup-placement='left'] .leaflet-popup-tip {
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 10px solid white;
+  border-right: 0;
 }
 .leaflet-popup-tip {
   background: white;

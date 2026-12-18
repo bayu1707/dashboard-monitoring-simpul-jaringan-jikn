@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectPopupAnchor } from './popupAnchor';
 import { readFileSync } from 'node:fs';
 import type { SnapshotData } from '../../app/types/domain';
 import { useFixtureTiles } from './tileFixture';
@@ -61,8 +62,7 @@ test('Bali: popup stabil, panah sesuai pin, tahun/detail dan Landing Page disabl
   await marker.hover();
   const detail = popup.getByRole('link', { name: 'Lihat detail' });
   await detail.hover(); await expect(popup).toBeVisible();
-  const m = await marker.boundingBox(); const tip = await page.locator('.leaflet-popup-tip-container').boundingBox();
-  expect(Math.abs(tip!.x + tip!.width / 2 - m!.x - m!.width / 2)).toBeLessThanOrEqual(2);
+  await expectPopupAnchor(page, row.id);
   if (process.env.NATIONAL_LIVE_TILES) await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('denpasar-popup-1440.png') });
   await detail.click();

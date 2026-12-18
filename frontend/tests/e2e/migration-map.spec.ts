@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { MapSession, ReferenceData } from '../../app/types/domain';
+import { expectPopupAnchor as expectAnchor } from './popupAnchor';
 import {
   openFixtureMap,
   unfoldDemoMarkers,
@@ -23,21 +24,6 @@ test.afterEach(({ page }) => {
 const marker = (page: Page, id: string) =>
   page.locator(`[data-instansi-id="${id}"]`);
 const popup = (page: Page) => page.locator('.leaflet-popup .instansi-popup');
-async function expectAnchor(page: Page, id: string) {
-  await expect
-    .poll(async () => {
-      const target = await marker(page, id).boundingBox();
-      const tip = await page
-        .locator('.leaflet-popup-tip-container')
-        .boundingBox();
-      if (!target || !tip) return Infinity;
-      return Math.max(
-        Math.abs(tip.x + tip.width / 2 - target.x - target.width / 2),
-        Math.abs(tip.y + tip.height - target.y),
-      );
-    })
-    .toBeLessThanOrEqual(2);
-}
 
 test('Nuxt: provinsi → kab/kota → instansi; dropdown sinkron, cluster, hover dan kembali detail', async ({
   page,
@@ -79,7 +65,7 @@ test('Nuxt: provinsi → kab/kota → instansi; dropdown sinkron, cluster, hover
   await expectAnchor(page, 'demo-a');
   const node = await popup(page).evaluateHandle((element) => element);
   const tip = await page.locator('.leaflet-popup-tip-container').boundingBox();
-  await page.mouse.move(tip!.x + tip!.width / 2, tip!.y + 5, { steps: 12 });
+  await page.mouse.move(tip!.x + tip!.width / 2, tip!.y + tip!.height / 2, { steps: 12 });
   await page.waitForTimeout(350);
   const link = popup(page).getByRole('link', { name: 'Lihat detail' });
   await link.hover();

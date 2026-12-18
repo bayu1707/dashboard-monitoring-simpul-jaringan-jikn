@@ -144,7 +144,7 @@ function validateMetadata(
   if (!['full', 'partial'].includes(String(metadata.coverage)))
     issues.push(`${path}.coverage harus full atau partial`);
   if (
-    !['verified', 'empty', 'demo', 'excel', 'pilot', 'database', 'development'].includes(
+    !['verified', 'empty', 'demo', 'excel', 'pilot', 'database', 'development', 'api'].includes(
       String(metadata.datasetKind),
     )
   )

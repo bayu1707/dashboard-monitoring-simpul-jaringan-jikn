@@ -2,6 +2,7 @@ import { computed } from 'vue';
 import { useRoute, useRuntimeConfig, useNuxtApp } from '#app';
 import {
   createApiRepository,
+  defaultDataMode,
   type DatasetMode,
 } from '../services/apiRepository';
 import type { InstansiRepository } from '../types/domain';
@@ -15,6 +16,7 @@ export function useInstansiRepository() {
     _jiknRepositories?: Map<string, InstansiRepository>;
   };
   holder._jiknRepositories ??= new Map();
+  const defaultMode = defaultDataMode(config.public.defaultData);
   const mode = computed<DatasetMode>(() =>
     route.query.demo === '1'
       ? 'demo'
@@ -24,7 +26,9 @@ export function useInstansiRepository() {
           ? 'dev'
           : route.query.data === 'sikn'
           ? 'sikn'
-          : 'pilot',
+          : route.query.data === 'pilot'
+            ? 'pilot'
+            : defaultMode,
   );
   const get = () => {
     const key = `${config.public.apiBase}:${mode.value}`;
@@ -38,15 +42,26 @@ export function useInstansiRepository() {
             headers: { Accept: 'application/json' },
             signal: AbortSignal.timeout(15000),
           });
-          if (!response.ok)
+          if (!response.ok) {
+            // Mode sikn: tampilkan alasan dari backend (key ditolak, API tidak terjangkau, dsb.).
+            const reason =
+              mode.value === 'sikn' && response.status === 503
+                ? await response
+                    .json()
+                    .then((body: { message?: unknown }) =>
+                      typeof body?.message === 'string' ? body.message : null,
+                    )
+                    .catch(() => null)
+                : null;
             throw Object.assign(
               new Error(
                 mode.value === 'sikn' && response.status === 503
-                  ? 'Mode uji database lokal belum tersedia. Pastikan SSD dan server PostgreSQL salinan inspeksi aktif.'
+                  ? (reason ?? 'Mode data SIKN belum tersedia. Periksa SIKN_API_KEY di backend/.env atau salinan database lokal.')
                   : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
               ),
               { statusCode: response.status },
             );
+          }
           return response.json() as Promise<unknown>;
         },
       );
@@ -58,12 +73,21 @@ export function useInstansiRepository() {
   const repository: InstansiRepository = {
     getReferenceData: () => get().getReferenceData(),
     listInstansi: (filters) => get().listInstansi(filters),
-    getInstansiDetail: (id) => get().getInstansiDetail(id),
+    getInstansiDetail: (id, options) => get().getInstansiDetail(id, options),
     getKabKotaGeometry: (id) => get().getKabKotaGeometry!(id),
   };
   return {
     repository,
     mode,
+    defaultMode,
+    /** Query untuk tautan ke peta yang mempertahankan sumber data yang sedang dipakai. */
+    mapSearch: computed(() =>
+      mode.value === 'demo'
+        ? '?demo=1'
+        : mode.value === defaultMode
+          ? ''
+          : `?data=${mode.value}`,
+    ),
     demo: computed(() => mode.value === 'demo'),
     pilot: computed(() => mode.value === 'pilot'),
     query: computed(() =>

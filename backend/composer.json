@@ -38,7 +38,14 @@
             "@php artisan test"
         ],
         "lint": "@php vendor/bin/pint --test",
-        "dev": "@php artisan serve --host=127.0.0.1 --port=8000",
+        "dev": [
+            "@putenv PHP_CLI_SERVER_WORKERS=4",
+            "@php artisan serve --host=127.0.0.1 --port=8000 --no-reload"
+        ],
+        "vercel": [
+            "test -d ../public/data || (echo \"Folder ../public/data tidak ada; aktifkan Include files outside the root directory\" && exit 1)",
+            "rm -rf dashboard-data && mkdir dashboard-data && cp -R ../public/data dashboard-data/"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

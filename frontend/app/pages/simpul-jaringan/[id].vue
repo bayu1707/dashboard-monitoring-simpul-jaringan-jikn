@@ -28,6 +28,11 @@ const { data, error, status, refresh } = await useAsyncData(
     return { detail, references };
   },
 );
+// Simpul yang tidak ada dijawab dengan status HTTP 404; halaman tetap menampilkan pesan dan tautan kembali.
+if (import.meta.server && data.value && !data.value.detail) {
+  const event = useRequestEvent();
+  if (event) setResponseStatus(event, 404, 'Simpul tidak ditemukan');
+}
 const detail = computed(() => data.value?.detail ?? null);
 const instansi = computed(() => detail.value?.instansi ?? null);
 const metadata = computed(() => detail.value?.metadata ?? null);
@@ -146,6 +151,11 @@ const coordinateLink = computed(() =>
         }}
         Statistik dan grafik adalah contoh, bukan data resmi JIKN.
       </p>
+      <p v-if="metadata.datasetKind === 'api'" class="detail-snapshot-label">
+        <strong>DATA SIKN · API RESMI</strong> · Profil, koordinat, dan statistik
+        dibaca dari API SIKN (arsip berstatus published). Data disimpan sementara
+        beberapa menit, jadi bukan pemantauan detik demi detik.
+      </p>
       <p v-if="metadata.datasetKind === 'database'" class="detail-snapshot-label">
         <strong>UJI LOKAL · DATABASE SIKN MARET 2026</strong> · Statistik dibaca
         dari salinan database, bukan API vendor atau data real time. Tahun dari
@@ -158,7 +168,7 @@ const coordinateLink = computed(() =>
             :jenis-name="jenisName"
             :compact="simulation"
           />
-          <StatisticCards :statistik="statistik" :simulation="simulation" :database="metadata.datasetKind === 'database'" />
+          <StatisticCards :statistik="statistik" :simulation="simulation" :database="metadata.datasetKind === 'database'" :api="metadata.datasetKind === 'api'" />
           <section
             class="detail-card contribution-card"
             aria-labelledby="contribution-title"
@@ -186,7 +196,9 @@ const coordinateLink = computed(() =>
                   }}%</strong><span>{{
                   simulation
                     ? 'dari total arsip simulasi pada sampel ini'
-                    : 'dari total arsip JIKN pada snapshot ini'
+                    : metadata.datasetKind === 'api'
+                      ? 'dari total arsip terpublikasi seluruh simpul di SIKN'
+                      : 'dari total arsip JIKN pada snapshot ini'
                 }}</span>
               </div>
               <div class="contribution-track" aria-hidden="true">

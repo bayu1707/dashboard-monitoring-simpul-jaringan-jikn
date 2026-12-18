@@ -38,6 +38,9 @@ export default defineNuxtConfig({
     developmentConfigPath: fileURLToPath(new URL('../.local/development/connection.json', import.meta.url)),
     public: {
       apiBase: 'http://127.0.0.1:8000/api/v1',
+      // Tampilan bawaan bila alamat tanpa ?data=: 'sikn' (data asli API SIKN, untuk produksi) atau
+      // 'pilot' (data simulasi, aman untuk clone tanpa key SIKN dan untuk tes). Ubah lewat NUXT_PUBLIC_DEFAULT_DATA.
+      defaultData: 'pilot',
       tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       tileAttribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

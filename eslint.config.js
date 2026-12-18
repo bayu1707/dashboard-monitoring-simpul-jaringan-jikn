@@ -24,4 +24,6 @@ export default tseslint.config(
     rules: { ...hooks.configs.recommended.rules },
   },
   { files: ['**/*.js'], languageOptions: { globals: globals.node } },
+  // Skrip Node CommonJS (mis. .vscode/dashboard-siap.cjs).
+  { files: ['**/*.cjs'], languageOptions: { globals: globals.node, sourceType: 'commonjs' } },
 );
