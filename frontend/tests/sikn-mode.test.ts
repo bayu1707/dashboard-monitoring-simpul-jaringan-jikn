@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createApiRepository,
+  dataQueryValue,
   defaultDataMode,
   SIKN_DETAIL_TTL_MS,
 } from '../app/services/apiRepository';
@@ -62,6 +63,20 @@ describe('Mode database lokal tetap terpisah', () => {
     expect(defaultDataMode('pilot')).toBe('pilot');
     expect(defaultDataMode('dev')).toBe('pilot');
     expect(defaultDataMode(undefined)).toBe('pilot');
+  });
+
+  it('URL peta mempertahankan sumber pilihan pengguna, termasuk pilot saat bawaan SIKN', () => {
+    // Bawaan SIKN: ?data=pilot tidak boleh hilang (dulu peta kembali ke SIKN).
+    expect(dataQueryValue('pilot', 'sikn', 'pilot')).toBe('pilot');
+    expect(dataQueryValue('excel', 'sikn', 'excel')).toBe('excel');
+    expect(dataQueryValue('sikn', 'sikn')).toBeNull();
+    expect(dataQueryValue('sikn', 'sikn', 'sikn')).toBe('sikn');
+    // Bawaan pilot: perilaku lama tetap (sikn/excel/dev dibawa, tanpa pilihan URL bersih).
+    expect(dataQueryValue('sikn', 'pilot', 'sikn')).toBe('sikn');
+    expect(dataQueryValue('dev', 'pilot', 'dev')).toBe('dev');
+    expect(dataQueryValue('pilot', 'pilot')).toBeNull();
+    // Demo memakai ?demo=1 dan mengalahkan ?data.
+    expect(dataQueryValue('demo', 'sikn', 'sikn')).toBeNull();
   });
 
   it('pilihan ?data=pilot ikut dibawa kembali ke peta saat tampilan bawaan SIKN', () => {

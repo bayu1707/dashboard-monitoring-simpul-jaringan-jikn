@@ -33,7 +33,8 @@ import MapFilters from '../../components/map/MapFilters.vue';
 import GlobalInstansiSearch from '../../components/map/GlobalInstansiSearch.vue';
 import ResultsList from '../../components/map/ResultsList.vue';
 import { useMediaQuery } from '../../composables/useMediaQuery';
-const { repository, mode, demo } = useInstansiRepository();
+import { dataQueryValue } from '../../services/apiRepository';
+const { repository, mode, demo, defaultMode } = useInstansiRepository();
 const route = useRoute();
 const router = useRouter();
 const { data, error, status, refresh } = await useAsyncData(
@@ -70,8 +71,9 @@ const listSearch = computed(() =>
 );
 function queryForState(next: ExplorationState) {
   const value = new URLSearchParams(explorationToQuery(next, demo.value));
-  if (mode.value === 'excel' || mode.value === 'sikn' || mode.value === 'dev')
-    value.set('data', mode.value);
+  // Sumber pilihan pengguna ikut di URL; tanpa ini ?data=pilot hilang saat bawaan SIKN.
+  const source = dataQueryValue(mode.value, defaultMode, route.query.data);
+  if (source) value.set('data', source);
   return value;
 }
 const query = computed(() => {
