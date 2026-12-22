@@ -14,6 +14,19 @@ export type DatasetMode = 'pilot' | 'excel' | 'demo' | 'sikn' | 'dev';
 export function defaultDataMode(value: unknown): DatasetMode {
   return value === 'sikn' || value === 'excel' ? value : 'pilot';
 }
+/**
+ * Nilai `data` yang ditulis di URL peta. Sumber pilihan pengguna (`?data=…`) selalu
+ * dipertahankan, termasuk `?data=pilot` saat tampilan bawaan SIKN; tanpa pilihan URL tetap
+ * bersih. Mode demo memakai `?demo=1`.
+ */
+export function dataQueryValue(
+  mode: DatasetMode,
+  defaultMode: DatasetMode,
+  requested?: unknown,
+): DatasetMode | null {
+  if (mode === 'demo') return null;
+  return mode !== defaultMode || requested === mode ? mode : null;
+}
 /** Lama data ringkas popup mode SIKN disimpan di browser (backend juga menyimpan 10 menit). */
 export const SIKN_DETAIL_TTL_MS = 5 * 60_000;
 export type JsonTransport = (url: string) => Promise<unknown>;

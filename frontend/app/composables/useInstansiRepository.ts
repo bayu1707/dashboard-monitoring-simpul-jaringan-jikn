@@ -1,7 +1,8 @@
 import { computed } from 'vue';
-import { useRoute, useRuntimeConfig, useNuxtApp } from '#app';
+import { createError, useRoute, useRuntimeConfig, useNuxtApp } from '#app';
 import {
   createApiRepository,
+  dataQueryValue,
   defaultDataMode,
   type DatasetMode,
 } from '../services/apiRepository';
@@ -53,14 +54,17 @@ export function useInstansiRepository() {
                     )
                     .catch(() => null)
                 : null;
-            throw Object.assign(
-              new Error(
+            // createError (galat HTTP): di produksi Nuxt hanya meneruskan pesan galat jenis ini
+            // ke halaman hasil SSR; Error biasa disamarkan menjadi "Internal Server Error".
+            throw createError({
+              statusCode: response.status,
+              message:
                 mode.value === 'sikn' && response.status === 503
                   ? (reason ?? 'Mode data SIKN belum tersedia. Periksa SIKN_API_KEY di backend/.env atau salinan database lokal.')
-                  : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
-              ),
-              { statusCode: response.status },
-            );
+                  : mode.value === 'sikn' && response.status === 403
+                    ? 'Mode data SIKN belum aktif di server API. Isi SIKN_API_KEY pada server API lalu deploy ulang.'
+                    : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
+            });
           }
           return response.json() as Promise<unknown>;
         },
@@ -81,13 +85,11 @@ export function useInstansiRepository() {
     mode,
     defaultMode,
     /** Query untuk tautan ke peta yang mempertahankan sumber data yang sedang dipakai. */
-    mapSearch: computed(() =>
-      mode.value === 'demo'
-        ? '?demo=1'
-        : mode.value === defaultMode
-          ? ''
-          : `?data=${mode.value}`,
-    ),
+    mapSearch: computed(() => {
+      if (mode.value === 'demo') return '?demo=1';
+      const source = dataQueryValue(mode.value, defaultMode, route.query.data);
+      return source ? `?data=${source}` : '';
+    }),
     demo: computed(() => mode.value === 'demo'),
     pilot: computed(() => mode.value === 'pilot'),
     query: computed(() =>
