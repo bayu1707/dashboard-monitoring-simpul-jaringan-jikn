@@ -33,7 +33,7 @@ final class InstitutionContacts
 
     public static function unavailable(string $note): array
     {
-        return ['email' => null, 'phone' => null, 'contactSource' => 'Salinan database SIKN — Maret 2026',
+        return ['email' => null, 'phone' => null, 'contactSource' => 'Salinan database — Maret 2026',
             'contactVerificationStatus' => 'unavailable', 'contactNotes' => $note];
     }
 
@@ -53,7 +53,7 @@ final class InstitutionContacts
         $invalid = (($row['email'] ?? '') !== '' && $row['email'] !== null && $email === null)
             || (($row['phone'] ?? '') !== '' && $row['phone'] !== null && $phone === null);
 
-        return ['email' => $email, 'phone' => $phone, 'contactSource' => 'Salinan database SIKN — Maret 2026',
+        return ['email' => $email, 'phone' => $phone, 'contactSource' => 'Salinan database — Maret 2026',
             'contactVerificationStatus' => $email !== null || $phone !== null || $invalid ? 'needs-review' : 'unavailable',
             'contactNotes' => ($primary ? 'Kontak utama instansi.' : 'Satu kontak instansi yang tersedia.').
                 ' Belum dikonfirmasi sebagai kontak publik atau kontak terbaru.'.($invalid ? ' Isian placeholder atau format tidak valid tidak ditampilkan.' : '')];

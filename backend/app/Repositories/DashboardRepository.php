@@ -91,7 +91,7 @@ final class DashboardRepository implements InstansiRepository, PreparesDetail
                     }
                 }
                 $matched = isset($this->matches[$item['id']]);
-                $item['source'] = 'Identitas/tahun: snapshot Excel; lokasi: sumber publik per record. '.($matched ? 'Statistik/kontak detail: salinan database SIKN lokal, identitas dicocokkan.' : 'Identitas database belum cocok; statistik dan kontak tidak tersedia.');
+                $item['source'] = 'Identitas/tahun: snapshot Excel; lokasi: sumber publik per record. '.($matched ? 'Statistik/kontak detail: salinan database lokal, identitas dicocokkan.' : 'Identitas database belum cocok; statistik dan kontak tidak tersedia.');
                 // Tidak mengubah data sumber atau mengangkat kontak simulasi menjadi resmi.
                 $item['email'] = $item['phone'] = $item['status'] = null;
                 $item['sourceUpdatedAt'] = null;
@@ -102,14 +102,14 @@ final class DashboardRepository implements InstansiRepository, PreparesDetail
             $base['metadata'] = [
                 'id' => $id, 'datasetKind' => 'database', 'coverage' => 'partial',
                 'capturedAt' => $config['capturedAt'], 'referenceDate' => $config['referenceDate'],
-                'sources' => ['Salinan database SIKN lokal — data Maret 2026', 'Indonesia.xlsx — sheet pengelolaan casefile', 'Koordinat dan referensi wilayah: katalog pilot; sumber per instansi'],
+                'sources' => ['Salinan database lokal — data Maret 2026', 'Indonesia.xlsx — sheet pengelolaan casefile', 'Koordinat dan referensi wilayah: katalog pilot; sumber per instansi'],
                 'metricDefinitions' => [
                     'jumlahArsip' => 'Jumlah ID deskripsi arsip unik nondeleted pada semua level, dengan relasi instansi nondeleted; tanpa filter status publikasi. Bukan total arsip publik.',
                     'penciptaArsip' => 'Jumlah ID entitas terkait unik nondeleted pada relasi deskripsi terhitung; peran pencipta belum dikonfirmasi.',
                     'kopiDigital' => 'Jumlah ID metadata objek digital unik nondeleted pada deskripsi terhitung; bukan jumlah arsip yang memiliki berkas atau bukti file dapat diakses.',
                 ],
                 'nationalTotal' => null,
-                'coverageDescription' => count($base['instansi']).' instansi katalog Excel; '.count($this->matches).' identitas cocok untuk uji statistik database. UJI LOKAL, bukan API vendor atau data real time.',
+                'coverageDescription' => count($base['instansi']).' instansi katalog Excel; '.count($this->matches).' identitas cocok untuk uji statistik database. UJI LOKAL.',
                 'verificationNotes' => [
                     'Statistik dihitung baca-saja dari salinan terisolasi. Definisi publikasi/pencipta perlu disepakati dengan vendor sebelum penggunaan publik.',
                     'Tahun bergabung tetap dari Excel, bukan created_at database. ID lokal, pin publik dan referensi 38 provinsi dipertahankan; koordinat database belum menggantikan hasil kurasi.',
