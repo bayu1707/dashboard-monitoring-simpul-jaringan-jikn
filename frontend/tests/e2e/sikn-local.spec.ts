@@ -19,8 +19,7 @@ test('SIKN nyata → Laravel → Nuxt: pencarian, popup, detail dan kembali memp
   await useFixtureTiles(page);
   await page.goto('/simpul-jaringan?data=sikn');
   await expect(page.locator('.map-canvas.leaflet-container')).toBeVisible();
-  await expect(page.getByText('DATA SIKN', { exact: true })).toBeVisible();
-  await expect(page.locator('.snapshot-note')).toContainText('Database SIKN Maret 2026');
+  await expect(page.locator('.snapshot-note')).toContainText('Database Maret 2026');
   const input = page.getByRole('combobox', { name: 'Cari instansi seluruh wilayah' });
   await input.fill('Arsip Nasional RI');
   await expect(page.getByRole('option').filter({ hasText: 'Arsip Nasional RI' })).toHaveCount(1);
@@ -58,7 +57,7 @@ test('SIKN nyata → Laravel → Nuxt: pencarian, popup, detail dan kembali memp
   }
   await page.screenshot({ path: '../.local/qa/contacts/detail-kontak-sikn.png' });
   await expect(page.locator('.statistic-item strong').first()).toHaveText(new Intl.NumberFormat('id-ID').format(detail.statistik.jumlahArsip.value!));
-  await expect(page.locator('.detail-snapshot-label')).toContainText('DATABASE SIKN MARET 2026');
+  await expect(page.locator('.detail-snapshot-label')).toContainText('DATABASE MARET 2026');
   await page.getByRole('link', { name: 'Kembali ke Peta', exact: true }).click();
   await expect(page).toHaveURL(/data=sikn/);
   await expect(page.locator('#desktop-province')).toHaveValue('31');

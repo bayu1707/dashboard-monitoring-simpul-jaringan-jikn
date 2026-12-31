@@ -44,9 +44,10 @@ export function useInstansiRepository() {
             signal: AbortSignal.timeout(15000),
           });
           if (!response.ok) {
-            // Mode sikn: tampilkan alasan dari backend (key ditolak, API tidak terjangkau, dsb.).
+            // Mode sikn: alasan teknis dari backend (key ditolak, API tidak terjangkau, dsb.) hanya
+            // dicatat di log server; pengguna mendapat pesan umum tanpa nama sistem sumber.
             const reason =
-              mode.value === 'sikn' && response.status === 503
+              mode.value === 'sikn'
                 ? await response
                     .json()
                     .then((body: { message?: unknown }) =>
@@ -54,16 +55,16 @@ export function useInstansiRepository() {
                     )
                     .catch(() => null)
                 : null;
+            if (reason && (import.meta.server || import.meta.dev))
+              console.error(`[data simpul] HTTP ${response.status}: ${reason}`);
             // createError (galat HTTP): di produksi Nuxt hanya meneruskan pesan galat jenis ini
             // ke halaman hasil SSR; Error biasa disamarkan menjadi "Internal Server Error".
             throw createError({
               statusCode: response.status,
               message:
-                mode.value === 'sikn' && response.status === 503
-                  ? (reason ?? 'Mode data SIKN belum tersedia. Periksa SIKN_API_KEY di backend/.env atau salinan database lokal.')
-                  : mode.value === 'sikn' && response.status === 403
-                    ? 'Mode data SIKN belum aktif di server API. Isi SIKN_API_KEY pada server API lalu deploy ulang.'
-                    : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
+                mode.value === 'sikn' && [403, 503].includes(response.status)
+                  ? 'Layanan data sedang tidak tersedia. Silakan coba lagi beberapa saat.'
+                  : `Layanan data belum dapat dimuat (HTTP ${response.status}).`,
             });
           }
           return response.json() as Promise<unknown>;

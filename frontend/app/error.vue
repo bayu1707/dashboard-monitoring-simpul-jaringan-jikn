@@ -29,7 +29,6 @@ function reload() {
   <SiteHeader
     :demo="demo"
     :pilot="pilot"
-    :database="mode === 'sikn'"
     :development="mode === 'dev'"
     :map-search="mapSearch"
   />
