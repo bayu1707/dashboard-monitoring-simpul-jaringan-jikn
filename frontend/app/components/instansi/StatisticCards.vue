@@ -40,8 +40,8 @@ const cards = computed(() => [
       operasional perlu dikonfirmasi dengan vendor.
     </p>
     <p v-else-if="api" class="detail-note">
-      Dari API SIKN: arsip berstatus published yang tidak dihapus. Objek digital
-      adalah jumlah berkas digital pada arsip tersebut.
+      Menghitung arsip yang sudah dipublikasikan. Objek digital adalah jumlah
+      berkas digital pada arsip tersebut.
     </p>
     <p v-else class="detail-note">
       Pencipta arsip menghitung entitas unik. Kopi digital mengikuti definisi

@@ -190,6 +190,17 @@ final class SiknApiDashboardTest extends TestCase
         $this->assertStringNotContainsString(self::KEY, $response->getContent());
     }
 
+    public function test_texts_shown_to_visitors_do_not_name_the_source_system(): void
+    {
+        $this->fakeApi();
+
+        foreach (['institutions/'.self::ANRI, 'institutions', 'reference-data'] as $path) {
+            $content = $this->getJson('/api/v1/'.$path.'?mode=sikn')->assertOk()->getContent();
+            $this->assertStringNotContainsString('SIKN', $content, $path);
+            $this->assertStringNotContainsStringIgnoringCase('real time', $content, $path);
+        }
+    }
+
     public function test_full_detail_requests_each_sikn_endpoint_once(): void
     {
         $this->fakeApi();

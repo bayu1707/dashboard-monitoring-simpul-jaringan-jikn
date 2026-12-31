@@ -1,5 +1,16 @@
 import { fileURLToPath } from 'node:url';
 
+// Nuxt 4.7.1 menulis komponen yang punya varian client dan server (NuxtErrorBoundary) dua kali
+// di components.d.ts, sehingga VS Code menandai error "Cannot redeclare". Hanya blok yang persis
+// sama (komentar + deklarasi) yang dibuang.
+function withoutDuplicateDeclarations(contents: string) {
+  const seen = new Set<string>();
+  return contents.replace(
+    /^( *)\/\*\*\n(?:\1 \*.*\n)+?\1(?:export const )?\w+: .*\n/gm,
+    (block) => (seen.has(block) ? '' : (seen.add(block), block)),
+  );
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-21',
   devtools: { enabled: false },
@@ -8,14 +19,15 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', extensions: ['vue'] }],
   hooks: {
     'app:templates'(app) {
-      // Nuxt 4.6.2: parameter ke-9 DefineComponent harus string (Vue 3.5).
-      // Koreksi template saat digenerasi; hapus setelah generator Nuxt diperbaiki.
+      // Nuxt 4.6.2–4.7.1: parameter ke-9 DefineComponent harus string (Vue 3.5), dan komponen
+      // bervarian ditulis ganda. Koreksi template saat digenerasi; hapus setelah Nuxt diperbaiki.
       const invalid = 'DefineComponent<{}, {refresh: () => Promise<void>}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, SlotsType';
       const corrected = 'DefineComponent<{}, {refresh: () => Promise<void>}, {}, {}, {}, {}, {}, {}, string, {}, {}, {}, SlotsType';
       for (const template of app.templates) {
         if (!['components.d.ts', 'types/components.d.ts'].includes(template.filename ?? '') || !template.getContents) continue;
         const getContents = template.getContents;
-        template.getContents = async (data) => (await getContents(data)).replace(invalid, corrected);
+        template.getContents = async (data) =>
+          withoutDuplicateDeclarations((await getContents(data)).replace(invalid, corrected));
       }
     },
   },

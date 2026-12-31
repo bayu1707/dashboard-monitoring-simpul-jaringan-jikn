@@ -111,9 +111,9 @@ function blur(event: FocusEvent) {
       </button>
     </div>
     <p v-if="!landingUrl" class="landing-page-note">Tautan belum tersedia</p>
-    <p v-if="detail.metadata.datasetKind === 'development'" class="snapshot-popup-label">DATA UJI · Bukan simpul resmi SIKN/JIKN</p>
+    <p v-if="detail.metadata.datasetKind === 'development'" class="snapshot-popup-label">DATA UJI · Bukan simpul resmi JIKN</p>
     <p v-if="detail.metadata.datasetKind === 'api'" class="snapshot-popup-label">
-      DATA SIKN · API resmi · Arsip terpublikasi
+      Statistik arsip terpublikasi
     </p>
     <p v-if="detail.metadata.datasetKind === 'database'" class="snapshot-popup-label">
       UJI LOKAL · Database Maret 2026 · Tahun dari Excel

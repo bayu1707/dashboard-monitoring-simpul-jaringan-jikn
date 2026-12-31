@@ -35,9 +35,9 @@ final class SiknApiRepository
     private const NATIONAL_CACHE_TTL = 3600;
 
     private const DEFINITIONS = [
-        'jumlahArsip' => 'Jumlah arsip (deskripsi arsip) berstatus published yang tidak dihapus, dari API SIKN (repository-stats).',
-        'penciptaArsip' => 'Jumlah pencipta arsip pada arsip berstatus published, dari API SIKN (repository-creators, totalCreators).',
-        'kopiDigital' => 'Jumlah objek digital (berkas digital) pada arsip berstatus published, dari API SIKN (repository-stats).',
+        'jumlahArsip' => 'Jumlah arsip (deskripsi arsip) yang sudah dipublikasikan.',
+        'penciptaArsip' => 'Jumlah pencipta arsip pada arsip yang sudah dipublikasikan.',
+        'kopiDigital' => 'Jumlah objek digital (berkas digital) pada arsip yang sudah dipublikasikan.',
     ];
 
     private ?array $snapshot = null;
@@ -129,10 +129,10 @@ final class SiknApiRepository
                 'joinedYear' => null,
                 'coordinates' => $coordinates,
                 'sourceUpdatedAt' => $this->timestamp($row['updated_at'] ?? null),
-                'source' => 'API SIKN — Daftar Simpul Jaringan/Instansi (repository-list); wilayah dipetakan ke referensi peta dashboard.',
+                'source' => 'Data simpul jaringan ANRI; wilayah dipetakan ke referensi peta dashboard.',
             ];
             if ($coordinates !== null) {
-                $item['coordinateSource'] = 'API SIKN — koordinat instansi (WGS84)';
+                $item['coordinateSource'] = 'Koordinat instansi pada data simpul jaringan ANRI (WGS84)';
             }
             $items[] = $item;
             $this->ids[$id] = true;
@@ -150,20 +150,20 @@ final class SiknApiRepository
             'capturedAt' => $catalog['fetchedAt'],
             'referenceDate' => substr($catalog['fetchedAt'], 0, 10),
             'sources' => [
-                'API SIKN (svc-repositories): repository-list, repository-detail, repository-stats, repository-archive-trend, repository-archive-distribution, repository-creators',
-                'Referensi dan geometri wilayah peta: katalog dashboard (kode Kemendagri), dipetakan dari kode dan nama wilayah SIKN',
+                'Data simpul jaringan ANRI: daftar dan profil instansi, statistik, tren, distribusi, dan pencipta arsip',
+                'Referensi dan geometri wilayah peta: katalog dashboard (kode Kemendagri)',
             ],
             'metricDefinitions' => self::DEFINITIONS,
             'nationalTotal' => null,
             'coverageDescription' => sprintf(
-                '%d simpul jaringan terdaftar di SIKN; %d berkoordinat, %d tanpa koordinat; %d tanpa provinsi yang cocok dan %d tanpa kabupaten/kota yang cocok di peta.',
+                '%d simpul jaringan terdaftar; %d berkoordinat, %d tanpa koordinat; %d tanpa provinsi yang cocok dan %d tanpa kabupaten/kota yang cocok di peta.',
                 $total, $counts['mapped'], $total - $counts['mapped'], $counts['noProvince'], $counts['noCity'],
             ),
             'verificationNotes' => [
-                'Dibaca langsung dari API SIKN resmi dengan metode GET saja; jawaban disimpan sementara '.max(0, $this->client->settings()->cacheTtl).' detik.',
-                'Hanya instansi yang sudah selesai proses pendaftaran di SIKN. Statistik menghitung arsip berstatus published (bawaan API).',
-                'Koordinat berasal dari SIKN; simpul tanpa koordinat tetap tersedia di Daftar dan pencarian.',
-                'Provinsi dan kab/kota ditentukan dari letak koordinat kantor di batas wilayah peta ('.$counts['byCoordinates'].' simpul), karena daftar API belum menyertakan wilayah; bila API menyertakan kode wilayah, kode itu dipakai lebih dulu.'
+                'Data dibaca dari layanan resmi ANRI dan disimpan sementara paling lama '.max(0, $this->client->settings()->cacheTtl).' detik sebelum diperbarui.',
+                'Hanya instansi yang sudah selesai proses pendaftaran. Statistik menghitung arsip yang sudah dipublikasikan.',
+                'Koordinat berasal dari profil instansi; simpul tanpa koordinat tetap tersedia di Daftar dan pencarian.',
+                'Provinsi dan kab/kota ditentukan dari letak koordinat kantor di batas wilayah peta ('.$counts['byCoordinates'].' simpul), karena data sumber belum menyertakan wilayah; bila kode wilayah tersedia, kode itu dipakai lebih dulu.'
                     .($counts['badCoordinates'] ? ' '.$counts['badCoordinates'].' koordinat di luar wilayah Indonesia tidak dipakai.' : ''),
             ],
         ];
@@ -305,8 +305,8 @@ final class SiknApiRepository
         $json = is_array($this->prepared[$id]['profile']) ? $this->prepared[$id]['profile'] : null;
         $data = is_array($json['data'] ?? null) ? $json['data'] : null;
         if ($data === null) {
-            return ['email' => null, 'phone' => null, 'contactSource' => 'API SIKN — Detail Simpul Jaringan/Instansi',
-                'contactVerificationStatus' => 'unavailable', 'contactNotes' => 'Detail instansi belum dapat dibaca dari API SIKN.'];
+            return ['email' => null, 'phone' => null, 'contactSource' => 'Profil instansi pada data simpul jaringan ANRI',
+                'contactVerificationStatus' => 'unavailable', 'contactNotes' => 'Detail instansi belum dapat dibaca.'];
         }
         $email = InstitutionContacts::email($data['email'] ?? null);
         $phone = InstitutionContacts::phone($data['phone'] ?? null);
@@ -317,18 +317,18 @@ final class SiknApiRepository
         $result = [
             'email' => $email,
             'phone' => $phone,
-            'contactSource' => 'API SIKN — Detail Simpul Jaringan/Instansi',
+            'contactSource' => 'Profil instansi pada data simpul jaringan ANRI',
             'contactVerificationStatus' => $email !== null || $phone !== null ? 'needs-review' : 'unavailable',
-            'contactNotes' => 'Kontak dari profil instansi di SIKN; belum dikonfirmasi sebagai kontak publik terbaru.',
+            'contactNotes' => 'Belum dikonfirmasi sebagai kontak publik terbaru.',
             'logoUrl' => $logo,
             'joinedYear' => $joinedYear !== null && $joinedYear > 0 && $joinedYear <= (int) substr($metadata['referenceDate'], 0, 4) ? $joinedYear : null,
-            'joinedYearSource' => 'API SIKN — tanggal bergabung (joined_at)',
+            'joinedYearSource' => 'tanggal bergabung pada profil instansi',
         ];
         if ($address = $this->text($data['address'] ?? null)) {
             $result['address'] = $address;
         }
         if ($landing !== null) {
-            $result += ['landingPageUrl' => $landing, 'landingPageSource' => 'API SIKN — landing_page_url profil instansi',
+            $result += ['landingPageUrl' => $landing, 'landingPageSource' => 'Profil instansi pada data simpul jaringan ANRI',
                 'landingPageVerificationStatus' => 'verified', 'landingPageVerifiedAt' => $metadata['capturedAt']];
         }
 

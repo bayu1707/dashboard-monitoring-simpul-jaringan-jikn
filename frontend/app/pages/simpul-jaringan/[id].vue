@@ -139,9 +139,9 @@ const coordinateLink = computed(() =>
       </p>
       <p v-if="metadata.datasetKind === 'excel'" class="detail-snapshot-label">
         Snapshot Excel · Data Pengelolaan Casefile. Tahun bergabung berasal dari
-        Excel; data ini bukan sinkronisasi API SIKN.
+        Excel.
       </p>
-      <p v-if="metadata.datasetKind === 'development'" class="detail-snapshot-label">DATA UJI · Bukan simpul resmi SIKN/JIKN. {{ developmentMessage }}</p>
+      <p v-if="metadata.datasetKind === 'development'" class="detail-snapshot-label">DATA UJI · Bukan simpul resmi JIKN. {{ developmentMessage }}</p>
       <p v-if="simulation" class="detail-snapshot-label">
         <strong>DATA SIMULASI</strong> · Nama dan tahun bergabung dari Excel.
         {{
@@ -151,14 +151,9 @@ const coordinateLink = computed(() =>
         }}
         Statistik dan grafik adalah contoh, bukan data resmi JIKN.
       </p>
-      <p v-if="metadata.datasetKind === 'api'" class="detail-snapshot-label">
-        <strong>DATA SIKN · API RESMI</strong> · Profil, koordinat, dan statistik
-        dibaca dari API SIKN (arsip berstatus published). Data disimpan sementara
-        beberapa menit, jadi bukan pemantauan detik demi detik.
-      </p>
       <p v-if="metadata.datasetKind === 'database'" class="detail-snapshot-label">
-        <strong>UJI LOKAL · DATABASE SIKN MARET 2026</strong> · Statistik dibaca
-        dari salinan database, bukan API vendor atau data real time. Tahun dari
+        <strong>UJI LOKAL · DATABASE MARET 2026</strong> · Statistik dibaca
+        dari salinan database. Tahun dari
         Excel dan pin dari kurasi sebelumnya. Angka ini bukan total arsip publik.
       </p>
       <div class="detail-columns">
@@ -197,7 +192,7 @@ const coordinateLink = computed(() =>
                   simulation
                     ? 'dari total arsip simulasi pada sampel ini'
                     : metadata.datasetKind === 'api'
-                      ? 'dari total arsip terpublikasi seluruh simpul di SIKN'
+                      ? 'dari total arsip terpublikasi seluruh simpul jaringan'
                       : 'dari total arsip JIKN pada snapshot ini'
                 }}</span>
               </div>
@@ -237,7 +232,7 @@ const coordinateLink = computed(() =>
                 </dd>
               </div>
               <div>
-                <dt><Database :size="17" />Snapshot diambil</dt>
+                <dt><Database :size="17" />Data diambil</dt>
                 <dd>{{ time(metadata.capturedAt) }}</dd>
               </div>
               <div v-if="monthlyAdded">
@@ -250,9 +245,6 @@ const coordinateLink = computed(() =>
                 </dd>
               </div>
             </dl>
-            <p class="detail-note">
-              Informasi berasal dari snapshot dan bukan pemantauan real time.
-            </p>
           </section>
         </div>
         <div class="detail-right">
@@ -341,7 +333,7 @@ const coordinateLink = computed(() =>
               </ul>
             </details>
             <p class="detail-note">
-              Snapshot {{ metadata.id }} · diambil
+              <template v-if="simulation || demo">Snapshot {{ metadata.id }} · diambil</template><template v-else>Data diambil</template>
               {{ time(metadata.capturedAt) }}. Nilai yang belum diketahui tetap
               ditampilkan sebagai Belum tersedia.
             </p>

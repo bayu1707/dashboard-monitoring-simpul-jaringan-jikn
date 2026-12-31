@@ -649,7 +649,7 @@ Coba interaksi dengan DATA DEMO →
         <NuxtLink v-if="mode === 'dev'" to="/pengujian?data=dev" class="snapshot-note" :title="developmentMessage">Kelola DATA UJI</NuxtLink>
         <span
           class="snapshot-note"
-          :title="`${data.metadata.coverageDescription ?? `Cakupan snapshot ${data.metadata.coverage}`}; bukan pemantauan real time.`"
+          :title="`${data.metadata.coverageDescription ?? `Cakupan snapshot ${data.metadata.coverage}`}`"
           ><template v-if="data.metadata.datasetKind === 'pilot'">{{ data.items.length }} instansi percontohan · DATA SIMULASI<span
               class="sr-only"
             >
@@ -658,14 +658,14 @@ Coba interaksi dengan DATA DEMO →
               data.metadata.datasetKind === 'excel'
                 ? 'Snapshot Excel · '
                 : data.metadata.datasetKind === 'api'
-                  ? `DATA SIKN · API resmi · ${data.items.length} simpul · diambil `
+                  ? `${data.items.length} simpul jaringan · Data per `
                   : data.metadata.datasetKind === 'database'
-                  ? 'UJI LOKAL · Database SIKN Maret 2026 · '
+                  ? 'UJI LOKAL · Database Maret 2026 · '
                   : data.metadata.datasetKind === 'development'
                     ? 'DATA UJI · PostgreSQL development · '
                     : 'Snapshot '
             }}{{ snapshotTime }} WIB{{
-              demo ? ' · sintetis' : ' · bukan real time'
+              demo ? ' · sintetis' : ''
             }}</template></span><span
           class="map-source-note"
           :title="data.references.metadata.verificationNotes.join(' ')"

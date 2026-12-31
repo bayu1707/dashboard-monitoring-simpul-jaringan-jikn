@@ -3,7 +3,7 @@ import SiteHeader from './components/layout/SiteHeader.vue';
 const { demo, pilot, mode, mapSearch } = useInstansiRepository();
 </script>
 <template>
-  <SiteHeader :demo="demo" :pilot="pilot" :database="mode === 'sikn'" :development="mode === 'dev'" :map-search="mapSearch" /><NuxtPage
+  <SiteHeader :demo="demo" :pilot="pilot" :development="mode === 'dev'" :map-search="mapSearch" /><NuxtPage
     :page-key="
       (route) =>
         String(route.query.demo ?? '') +
